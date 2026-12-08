@@ -85,7 +85,7 @@ export default function ThreeHero() {
     renderer.toneMapping = THREE.ACESFilmicToneMapping
     renderer.toneMappingExposure = 1.2
     renderer.shadowMap.enabled = true
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap
+    renderer.shadowMap.type = THREE.PCFShadowMap
     renderer.domElement.setAttribute('aria-hidden', 'true')
     mount.appendChild(renderer.domElement)
 
@@ -251,11 +251,11 @@ export default function ThreeHero() {
     mount.addEventListener('pointermove', onPointerMove)
     mount.addEventListener('pointerleave', onPointerLeave)
 
-    const clock = new THREE.Clock()
+    const animationStartedAt = performance.now()
     const render = () => {
       frameId = 0
       if (disposed || !visible) return
-      const time = clock.getElapsedTime()
+      const time = (performance.now() - animationStartedAt) / 1000
       if (!reduceMotion.matches) {
         phone.rotation.x += (target.x - phone.rotation.x) * .045
         phone.rotation.y += (target.y - phone.rotation.y) * .045
