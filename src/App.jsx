@@ -1,4 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import ThreeBoundary from './ThreeBoundary.jsx'
+
+const ThreeHero = lazy(() => import('./ThreeHero.jsx'))
 
 const products = [
   { id: 'nova-x', name: 'Nova X', eyebrow: 'Nouveau', category: 'Téléphones', price: 1099, colors: ['#202124', '#e8e3da', '#8b9db2'], blurb: 'Le titane. La lumière. La puissance.', art: 'phone', tone: 'ice' },
@@ -38,8 +41,8 @@ function Header({ page, setPage, cartCount, openCart }) {
   return <>
     <header className="site-header">
       <nav className="nav-shell" aria-label="Navigation principale">
-        <button className="brand" onClick={() => navigate('home')} aria-label="Accueil Orion"><img src={`${import.meta.env.BASE_URL}orion-mark.svg`} alt=""/><span>orion</span></button>
-        <div className={`nav-links ${mobileOpen ? 'open' : ''}`}>
+        <button className="brand" onClick={() => navigate('home')} aria-label="Accueil Orion"><span>Orion</span></button>
+        <div id="primary-navigation" className={`nav-links ${mobileOpen ? 'open' : ''}`}>
           <button onClick={() => navigate('store')} className={page === 'store' ? 'active' : ''}>Boutique</button>
           <button onClick={() => navigate('nova')}>Nova</button>
           <button onClick={() => navigate('aura')}>Aura</button>
@@ -50,7 +53,7 @@ function Header({ page, setPage, cartCount, openCart }) {
         <div className="nav-actions">
           <button aria-label="Rechercher" onClick={() => navigate('store')}><Icon name="search"/></button>
           <button aria-label={`Panier, ${cartCount} articles`} onClick={openCart} className="bag-button"><Icon name="bag"/>{cartCount > 0 && <span>{cartCount}</span>}</button>
-          <button className="menu-button" aria-label="Menu" onClick={() => setMobileOpen(!mobileOpen)}><Icon name={mobileOpen ? 'close' : 'menu'}/></button>
+          <button className="menu-button" aria-label="Menu" aria-expanded={mobileOpen} aria-controls="primary-navigation" onClick={() => setMobileOpen(!mobileOpen)}><Icon name={mobileOpen ? 'close' : 'menu'}/></button>
         </div>
       </nav>
     </header>
@@ -58,38 +61,64 @@ function Header({ page, setPage, cartCount, openCart }) {
   </>
 }
 
+function ThreeFallback() {
+  return <div className="three-product"><div className="three-aura" aria-hidden="true"/><div className="webgl-phone-fallback" aria-hidden="true"><span/><i/><b/></div></div>
+}
+
 function Hero({ onShop }) {
   return <section className="hero section-dark">
-    <div className="hero-stars"/>
-    <div className="hero-content reveal">
-      <p className="eyebrow">Nouveau · Nova X</p>
-      <h1>Plus loin.<br/><span>Plus proche.</span></h1>
-      <p className="hero-copy">Un design en titane sculpté, une caméra qui saisit la nuit et une puissance conçue pour durer.</p>
-      <div className="button-row"><button className="button primary" onClick={onShop}>Acheter</button><button className="text-link" onClick={onShop}>En savoir plus <Icon name="arrow" size={17}/></button></div>
+    <div className="hero-copy-block">
+      <p className="hero-product-name">Nova X Pro</p>
+      <h1>Puissant.<br/><span>Par nature.</span></h1>
+      <p className="hero-tagline">Titane spatial. Intelligence embarquée.<br/>Un nouveau regard sur le quotidien.</p>
+      <div className="hero-actions"><button className="button primary" onClick={onShop}>Découvrir les modèles</button></div>
     </div>
-    <div className="hero-device reveal delay-1"><ProductArt type="phone"/><div className="hero-glow"/></div>
+    <ThreeBoundary fallback={<ThreeFallback/>}><Suspense fallback={<ThreeFallback/>}><ThreeHero /></Suspense></ThreeBoundary>
+    <div className="hero-fade" aria-hidden="true" />
   </section>
 }
 
-function Highlights({ navigate }) {
-  return <section className="highlights section-light">
-    <article className="feature-card laptop-card reveal">
-      <div className="feature-copy"><p className="eyebrow dark">Aura Book</p><h2>Créé pour<br/>créer.</h2><p>La nouvelle puce O2 transforme les grandes idées en gestes simples.</p><button className="text-link dark-link" onClick={() => navigate('aura')}>Découvrir <Icon name="arrow" size={17}/></button></div>
-      <ProductArt type="laptop"/>
-    </article>
-    <article className="feature-card watch-card reveal delay-1">
-      <div className="feature-copy light-copy"><p className="eyebrow">Pulse</p><h2>Votre santé.<br/>En mouvement.</h2><p>Des données utiles, une présence discrète.</p><button className="text-link" onClick={() => navigate('pulse')}>Découvrir <Icon name="arrow" size={17}/></button></div>
-      <ProductArt type="watch"/>
-    </article>
-    <article className="feature-card audio-card reveal">
-      <div className="feature-copy"><p className="eyebrow dark">Echo Buds</p><h2>Le silence<br/>vous écoute.</h2><p>Réduction de bruit adaptative et son haute définition.</p><button className="text-link dark-link" onClick={() => navigate('audio')}>Découvrir <Icon name="arrow" size={17}/></button></div>
-      <ProductArt type="buds"/>
-    </article>
-    <article className="feature-card values-card reveal delay-1">
-      <div className="feature-copy"><p className="eyebrow dark">Orion Renew</p><h2>Conçu avec<br/>la planète.</h2><p>Aluminium recyclé, emballages sans plastique et appareils réparables.</p><button className="text-link dark-link" onClick={() => navigate('support')}>Nos engagements <Icon name="arrow" size={17}/></button></div>
-      <div className="planet" aria-hidden="true"><span/><i/><b/></div>
-    </article>
-  </section>
+function Campaigns({ navigate }) {
+  return <>
+    <section className="campaign campaign-light reveal">
+      <div className="campaign-copy">
+        <p className="campaign-name">Aura Book</p>
+        <h2>Une puissance brillante.</h2>
+        <p>Ultra-fin. Incroyablement rapide. Conçu pour durer toute la journée.</p>
+        <div className="campaign-actions"><button className="button primary" onClick={() => navigate('aura')}>En savoir plus</button><button className="text-link" onClick={() => navigate('store')}>Acheter <Icon name="arrow" size={17}/></button></div>
+      </div>
+      <div className="campaign-art aura-stage"><div className="aura-halo"/><ProductArt type="laptop"/></div>
+    </section>
+
+    <section className="campaign campaign-spatial reveal">
+      <div className="campaign-copy light-copy">
+        <p className="campaign-name">Orion Spatial</p>
+        <h2>Votre monde.<br/>En plus grand.</h2>
+        <p>Une informatique spatiale fluide, précise et profondément naturelle.</p>
+        <div className="campaign-actions"><button className="button light" onClick={() => navigate('store')}>Découvrir</button><button className="text-link light-link" onClick={() => navigate('support')}>Comment ça marche <Icon name="arrow" size={17}/></button></div>
+      </div>
+      <div className="spatial-stage" aria-hidden="true"><div className="spatial-rings"><span/><span/><span/></div><div className="spatial-visor"><i/><b/></div></div>
+    </section>
+
+    <section className="tile-grid" aria-label="Découvrir nos produits">
+      <article className="showcase-tile tile-watch reveal">
+        <div className="tile-copy light-copy"><p>Pulse Series 4</p><h2>Plus personnelle.<br/>Plus essentielle.</h2><div><button onClick={() => navigate('pulse')}>En savoir plus</button><button onClick={() => navigate('store')}>Acheter</button></div></div>
+        <ProductArt type="watch"/>
+      </article>
+      <article className="showcase-tile tile-audio reveal delay-1">
+        <div className="tile-copy"><p>Echo Buds Pro</p><h2>Le son, sans<br/>le bruit.</h2><div><button onClick={() => navigate('audio')}>En savoir plus</button><button onClick={() => navigate('store')}>Acheter</button></div></div>
+        <ProductArt type="buds"/>
+      </article>
+      <article className="showcase-tile tile-studio reveal">
+        <div className="tile-copy"><p>Aura Studio</p><h2>Tout voir.<br/>Tout créer.</h2><div><button onClick={() => navigate('aura')}>En savoir plus</button><button onClick={() => navigate('store')}>Acheter</button></div></div>
+        <ProductArt type="display"/>
+      </article>
+      <article className="showcase-tile tile-renew reveal delay-1">
+        <div className="tile-copy"><p>Orion Renew</p><h2>Échangez. Économisez.<br/>Recommencez.</h2><div><button onClick={() => navigate('support')}>Découvrir la reprise</button></div></div>
+        <div className="renew-orbit" aria-hidden="true"><span>↻</span><i/><b/></div>
+      </article>
+    </section>
+  </>
 }
 
 function Services() {
@@ -103,11 +132,16 @@ function Services() {
 
 function Home({ navigate }) {
   useEffect(() => {
-    const observer = new IntersectionObserver(entries => entries.forEach(e => e.isIntersecting && e.target.classList.add('visible')), { threshold: .12 })
-    document.querySelectorAll('.reveal').forEach(el => observer.observe(el))
+    const elements = document.querySelectorAll('.reveal')
+    if (!('IntersectionObserver' in window)) {
+      elements.forEach((element) => element.classList.add('visible'))
+      return undefined
+    }
+    const observer = new IntersectionObserver(entries => entries.forEach(e => e.isIntersecting && e.target.classList.add('visible')), { threshold: .1 })
+    elements.forEach(el => observer.observe(el))
     return () => observer.disconnect()
   }, [])
-  return <><Hero onShop={() => navigate('store')}/><section className="intro"><p>Une technologie qui s’efface<br/>pour laisser place à <em>l’essentiel.</em></p></section><Highlights navigate={navigate}/><Services/><section className="world-banner"><div><p className="eyebrow">Orion One</p><h2>Tout votre univers.<br/>Un seul abonnement.</h2><button className="button light" onClick={() => navigate('store')}>Essayer gratuitement</button></div><div className="world-orbit" aria-hidden="true"><span>♫</span><span>✦</span><span>▰</span><span>☁</span><i/></div></section></>
+  return <><Hero onShop={() => navigate('store')}/><Campaigns navigate={navigate}/><Services/><section className="entertainment"><div className="entertainment-copy"><p>Orion One</p><h2>Toute la culture.<br/>En un seul endroit.</h2><button className="button light" onClick={() => navigate('store')}>Découvrir les offres</button></div><div className="media-strip" aria-hidden="true"><span className="media-card card-one">IMMERSE</span><span className="media-card card-two">SOUND</span><span className="media-card card-three">CREATE</span><span className="media-card card-four">MOVE</span></div></section></>
 }
 
 function Store({ addToCart }) {
@@ -160,7 +194,7 @@ function Cart({ cart, setCart, close }) {
 }
 
 function Footer({ navigate }) {
-  return <footer><div className="footer-top"><div className="footer-brand"><img src={`${import.meta.env.BASE_URL}orion-mark.svg`} alt=""/><span>orion</span><p>Une technologie plus humaine.</p></div><div><h3>Découvrir</h3><button onClick={() => navigate('store')}>Boutique</button><button onClick={() => navigate('nova')}>Nova</button><button onClick={() => navigate('aura')}>Aura</button><button onClick={() => navigate('pulse')}>Pulse</button></div><div><h3>Services</h3><button onClick={() => navigate('support')}>Assistance</button><button>Orion Care</button><button>Reprise</button><button>Livraison</button></div><div><h3>À propos</h3><button>Nos valeurs</button><button>Environnement</button><button>Confidentialité</button><button>Carrières</button></div></div><div className="footer-bottom"><span>© 2026 Orion Labs. Concept de démonstration.</span><div><button>Confidentialité</button><button>Conditions</button><span>France</span></div></div></footer>
+  return <footer><div className="footer-top"><div className="footer-brand"><span>Orion</span><p>Une technologie plus humaine.</p></div><div><h3>Découvrir</h3><button onClick={() => navigate('store')}>Boutique</button><button onClick={() => navigate('nova')}>Nova</button><button onClick={() => navigate('aura')}>Aura</button><button onClick={() => navigate('pulse')}>Pulse</button></div><div><h3>Services</h3><button onClick={() => navigate('support')}>Assistance</button><button>Orion Care</button><button>Reprise</button><button>Livraison</button></div><div><h3>À propos</h3><button>Nos valeurs</button><button>Environnement</button><button>Confidentialité</button><button>Carrières</button></div></div><div className="footer-bottom"><span>© 2026 Orion Labs. Concept de démonstration.</span><div><button>Confidentialité</button><button>Conditions</button><span>France</span></div></div></footer>
 }
 
 export default function App() {
