@@ -4,8 +4,9 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --open /index.source.html",
     "build": "vite build",
+    "publish:pages": "npm run build && node scripts/sync-pages.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
