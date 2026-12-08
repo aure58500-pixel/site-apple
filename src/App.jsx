@@ -38,7 +38,7 @@ function Header({ page, setPage, cartCount, openCart }) {
   return <>
     <header className="site-header">
       <nav className="nav-shell" aria-label="Navigation principale">
-        <button className="brand" onClick={() => navigate('home')} aria-label="Accueil Orion"><img src="/orion-mark.svg" alt=""/><span>orion</span></button>
+        <button className="brand" onClick={() => navigate('home')} aria-label="Accueil Orion"><img src={`${import.meta.env.BASE_URL}orion-mark.svg`} alt=""/><span>orion</span></button>
         <div className={`nav-links ${mobileOpen ? 'open' : ''}`}>
           <button onClick={() => navigate('store')} className={page === 'store' ? 'active' : ''}>Boutique</button>
           <button onClick={() => navigate('nova')}>Nova</button>
@@ -160,7 +160,7 @@ function Cart({ cart, setCart, close }) {
 }
 
 function Footer({ navigate }) {
-  return <footer><div className="footer-top"><div className="footer-brand"><img src="/orion-mark.svg" alt=""/><span>orion</span><p>Une technologie plus humaine.</p></div><div><h3>Découvrir</h3><button onClick={() => navigate('store')}>Boutique</button><button onClick={() => navigate('nova')}>Nova</button><button onClick={() => navigate('aura')}>Aura</button><button onClick={() => navigate('pulse')}>Pulse</button></div><div><h3>Services</h3><button onClick={() => navigate('support')}>Assistance</button><button>Orion Care</button><button>Reprise</button><button>Livraison</button></div><div><h3>À propos</h3><button>Nos valeurs</button><button>Environnement</button><button>Confidentialité</button><button>Carrières</button></div></div><div className="footer-bottom"><span>© 2026 Orion Labs. Concept de démonstration.</span><div><button>Confidentialité</button><button>Conditions</button><span>France</span></div></div></footer>
+  return <footer><div className="footer-top"><div className="footer-brand"><img src={`${import.meta.env.BASE_URL}orion-mark.svg`} alt=""/><span>orion</span><p>Une technologie plus humaine.</p></div><div><h3>Découvrir</h3><button onClick={() => navigate('store')}>Boutique</button><button onClick={() => navigate('nova')}>Nova</button><button onClick={() => navigate('aura')}>Aura</button><button onClick={() => navigate('pulse')}>Pulse</button></div><div><h3>Services</h3><button onClick={() => navigate('support')}>Assistance</button><button>Orion Care</button><button>Reprise</button><button>Livraison</button></div><div><h3>À propos</h3><button>Nos valeurs</button><button>Environnement</button><button>Confidentialité</button><button>Carrières</button></div></div><div className="footer-bottom"><span>© 2026 Orion Labs. Concept de démonstration.</span><div><button>Confidentialité</button><button>Conditions</button><span>France</span></div></div></footer>
 }
 
 export default function App() {
